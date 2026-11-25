@@ -1,7 +1,4 @@
 ﻿
-// C:\DataFlex Projects\FutbolWebApp\AppSrc\ZoomLiga.wo
-// ZoomLiga - Sprint 2
-
 Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
@@ -9,6 +6,7 @@ Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
+Use cWebButton.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -70,7 +68,8 @@ Object oZoomLiga is a cWebView
             Set piColumnSpan to 2
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
-            Set psLabel to "Equipos"
+            Set psLabel to "Equipos actuales"
+            Set pbReadOnly to True
         End_Object
 
         Object oligaEquiposMax is a cWebForm
@@ -78,7 +77,36 @@ Object oZoomLiga is a cWebView
             Set piColumnSpan to 2
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
-            Set psLabel to "EquiposMax"
+            Set psLabel to "Equipos maximos"
+        End_Object
+
+        // BOTON EDITAR
+
+        Object oEditarLigaBtn is a cWebButton
+            Set psCaption to "Editar"
+            Set piColumnSpan to 3
+            Set piColumnIndex to 0
+            Set pbRender to False
+
+            Procedure OnClick
+                Send ChangeEditMode of oZoomLiga True
+                Send SetActionButtons of oZoomLiga
+            End_Procedure
+
+        End_Object
+
+        // BOTON GUARDAR
+
+        Object oGuardarLigaBtn is a cWebButton
+            Set psCaption to "Guardar"
+            Set piColumnSpan to 3
+            Set piColumnIndex to 0
+            Set pbRender to False
+
+            Procedure OnClick
+                Send Request_Save of oZoomLiga
+            End_Procedure
+
         End_Object
 
         // LISTA DE EQUIPOS DE LA LIGA
@@ -88,8 +116,6 @@ Object oZoomLiga is a cWebView
             Set pbFillHeight to True
             Set pbShowHeader to True
             Set Server to oequipo_DD
-
-            // Ordenar por LigaID, tercera columna
             Set piSortColumn to 2
 
             Object oEquipoID is a cWebColumn
@@ -117,6 +143,7 @@ Object oZoomLiga is a cWebView
     // ACCIONES
 
     Object oActionGroup is a cWebMenuGroup
+        Set psGroupName to "MainActions"
 
         Object oSaveBtn is a cWebMenuItem
             Set psCSSClass to "WebSaveMenuItem"
@@ -137,16 +164,6 @@ Object oZoomLiga is a cWebView
             End_Procedure
         End_Object
 
-        Object oDeleteBtn is a cWebMenuItem
-            Set psCSSClass to "WebDeleteMenuItem"
-            Set psCaption to "Delete"
-            Set peActionDisplay to adMenu
-
-            Procedure OnClick
-                Send Request_Delete
-            End_Procedure
-        End_Object
-
         Object oCancelChangesBtn is a cWebMenuItem
             Set psCSSClass to "WebIcon_Refresh"
             Set psCaption to "Clear Changes"
@@ -163,42 +180,41 @@ Object oZoomLiga is a cWebView
 
     Procedure SetActionButtons
         tWebNavigateData NavigateData
-        Boolean bHasRecord
-        Handle hoDD
 
-        Get Server to hoDD
         Get GetNavigateData to NavigateData
-        Get HasRecord of hoDD to bHasRecord
 
         WebSet pbRender of oEditBtn to False
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
-        WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oEditarLigaBtn to False
+        WebSet pbRender of oGuardarLigaBtn to False
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
+            WebSet pbRender of oEditarLigaBtn to True
         End
         Else Begin
             WebSet pbRender of oSaveBtn to True
             WebSet pbRender of oCancelChangesBtn to True
-            WebSet pbRender of oDeleteBtn to bHasRecord
+            WebSet pbRender of oGuardarLigaBtn to True
         End
+
     End_Procedure
 
-    // GUARDAR Y ELIMINAR
+    // CERRAR DESPUES DE GUARDAR
 
     Procedure OnViewSaved Handle hoServer Boolean bChanged
         Send NavigateClose Self
     End_Procedure
 
-    Procedure OnViewDeleted Handle hoDDO
-        Send NavigateClose Self
-    End_Procedure
-
     // NAVEGACION
 
-    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
-    Case Begin
+    Procedure OnNavigateForward ;
+        tWebNavigateData NavigateData ;
+        Integer hoInvokingView ;
+        Integer hoInvokingObject
+
+        Case Begin
             Case (NavigateData.eNavigateType = nfFromMain)
                 Case Break
 

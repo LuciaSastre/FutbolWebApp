@@ -1,20 +1,55 @@
-﻿Use DataDict.pkg
+﻿
+Use DataDict.pkg
+Use DDValtbl.pkg
 
 Open entrenador
 Open equipo
 
+Object oNacionalidadesTable is a CodeValidationTable
+    Set Type_Value to "NACIONAL"
+End_Object
+
 Class cEntrenadorDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
-        Set Main_File to entrenador.File_Number
 
+        Property Boolean pbDespedirEntrenador False
+
+        Set Main_File to entrenador.File_Number
         Set Add_Server_File to equipo.File_Number
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        Set Key_Field_State Field entrenador.ID to True
+
+        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+
+        Set Field_Option Field entrenador.Nombre DD_COMMIT to True
+        Set Field_Option Field entrenador.Apellido DD_COMMIT to True
+
+        // Validacion de nacionalidades mediante CodeMast
+        Set Field_Value_Table Field entrenador.Nacionalidad to oNacionalidadesTable
+
+    End_Procedure
+
+    Procedure Save_Main_File
+        Boolean bDespedir
+
+        Get pbDespedirEntrenador to bDespedir
+
+        If (bDespedir) Begin
+            Move 0 to entrenador.EquipoID
+
+            Set_Attribute DF_FIELD_IS_NULL of ;
+                entrenador.File_Number 5 to True
+        End
+
+        Forward Send Save_Main_File
 
     End_Procedure
 

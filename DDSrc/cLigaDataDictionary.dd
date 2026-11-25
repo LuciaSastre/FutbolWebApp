@@ -1,14 +1,15 @@
-﻿Use DataDict.pkg
+﻿
+Use DataDict.pkg
 
 Open liga
 Open equipo
 
 Class cLigaDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
-        Set Main_File to liga.File_Number
 
+        Set Main_File to liga.File_Number
         Set Add_Client_File to equipo.File_Number
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
@@ -16,6 +17,40 @@ Class cLigaDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        Set Key_Field_State Field liga.ID to True
+
+        Set Field_Option Field liga.Nombre DD_REQUIRED to True
+        Set Field_Option Field liga.Pais DD_REQUIRED to True
+
+        // Contador gestionado automaticamente
+        Set Field_Option Field liga.Equipos DD_DISPLAYONLY to True
+
+        Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
+
     End_Procedure
+
+    // Validar el numero maximo de equipos
+    Function Validate_Save Returns Integer
+        Integer iError
+
+        Forward Get Validate_Save to iError
+
+        If (iError <> 0) Begin
+            Function_Return iError
+        End
+
+        If (liga.EquiposMax <= 0) Begin
+            Send UserError "El maximo de equipos debe ser mayor que cero."
+            Function_Return 1
+        End
+
+        If (liga.EquiposMax < liga.Equipos) Begin
+            Send UserError "El maximo no puede ser inferior al numero actual de equipos."
+            Function_Return 1
+        End
+
+        Function_Return 0
+
+    End_Function
 
 End_Class
