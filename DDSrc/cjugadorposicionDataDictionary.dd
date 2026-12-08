@@ -5,7 +5,7 @@ Open jugador
 Open posicion
 
 Class cjugadorposicionDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to jugadorposicion.File_Number

@@ -1,6 +1,7 @@
 ﻿
 Use AllWebUIServerClasses.pkg
 Use cConnection.pkg
+Use cWebMenuItem.pkg
 
 Object oApplication is a cApplication
     Object oConnection is a cConnection
@@ -46,6 +47,17 @@ Object oWebApp is a cWebApp
 
                 Object oViewMenu is a cWebMenuItem
                     Set psCaption to C_$View
+
+                    Object oSelectJugadorPosicionItem1 is a cWebMenuItem
+                        Set psCaption to "SelectJugadorPosicion"
+
+                        WebRegisterPath ntNavigateBegin oSelectJugadorPosicion
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
                 End_Object
 
                 Object oSignOut_itm is a cWebMenuItem
@@ -137,6 +149,7 @@ Object oWebApp is a cWebApp
 
     // Dashboard principal
     Use Dashboard.wo
+    Use SelectJugadorPosicion.wo
     Set phoDefaultView to oDashboard
 
     // Ocultar cabecera cuando el usuario no ha iniciado sesion
